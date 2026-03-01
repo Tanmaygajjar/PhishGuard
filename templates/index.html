@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PhishGuard | AI Email Threat Detection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    }
+
+    body {
+        min-height: 100vh;
+        background: #0e1116;
+        background-image:
+            radial-gradient(circle at 15% 20%, rgba(255,255,255,0.04), transparent 40%),
+            radial-gradient(circle at 85% 70%, rgba(255,255,255,0.03), transparent 40%);
+        color: #e6edf3;
+    }
+
+    /* Topbar */
+    .topbar {
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        background: rgba(255,255,255,0.035);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 18px 48px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .brand {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+    }
+
+    .tagline {
+        font-size: 12px;
+        color: #8b949e;
+    }
+
+    .container {
+        max-width: 880px;
+        margin: 70px auto;
+        padding: 0 20px;
+    }
+
+    /* Glass Card */
+    .glass {
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 8px; /* reduced */
+        padding: 36px;
+        box-shadow:
+            0 6px 24px rgba(0,0,0,0.35),
+            inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    h2 {
+        margin-bottom: 22px;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    textarea {
+        width: 100%;
+        height: 150px;
+        padding: 14px;
+        border-radius: 6px; /* reduced */
+        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.03);
+        color: #e6edf3;
+        resize: none;
+        font-size: 14px;
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: rgba(255,255,255,0.2);
+        background: rgba(255,255,255,0.05);
+    }
+
+    .divider {
+        text-align: center;
+        margin: 28px 0;
+        font-size: 11px;
+        letter-spacing: 1px;
+        color: #6e7681;
+    }
+
+    input[type="file"] {
+        margin-top: 10px;
+        font-size: 13px;
+        color: #c9d1d9;
+    }
+
+    button {
+        margin-top: 18px;
+        padding: 10px 20px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 6px; /* reduced */
+        color: #e6edf3;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.15s ease, border 0.15s ease;
+    }
+
+    button:hover {
+        background: rgba(255,255,255,0.12);
+        border-color: rgba(255,255,255,0.2);
+    }
+
+    /* Result Section */
+    .result-card {
+        margin-top: 50px;
+    }
+
+    .status {
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .danger { color: #ff6b6b; }
+    .safe { color: #4fd1a5; }
+    .medium-text { color: #f6ad55; }
+
+    .metrics {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .metric-label {
+        font-size: 11px;
+        color: #8b949e;
+        letter-spacing: 0.6px;
+    }
+
+    .metric-value {
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    .progress {
+        margin-top: 22px;
+        height: 4px; /* thinner */
+        background: rgba(255,255,255,0.08);
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: rgba(255,255,255,0.4);
+        transition: width 0.3s ease;
+    }
+
+    .insights {
+        margin-top: 28px;
+    }
+
+    .insights h3 {
+        font-size: 13px;
+        margin-bottom: 10px;
+        font-weight: 500;
+        color: #8b949e;
+    }
+
+    ul {
+        padding-left: 18px;
+        font-size: 13px;
+        color: #c9d1d9;
+    }
+
+    .ocr-box {
+        margin-top: 28px;
+        padding: 16px;
+        border-radius: 6px; /* reduced */
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        font-size: 13px;
+        white-space: pre-wrap;
+    }
+
+    img {
+        margin-top: 15px;
+        max-width: 100%;
+        display: none;
+        border-radius: 6px; /* reduced */
+    }
+
+    @media (max-width: 768px) {
+        .metrics {
+            flex-direction: column;
+            gap: 18px;
+        }
+    }
+
+    .file-group {
+    margin-top: 12px;
+    }
+
+    .secondary-btn {
+    display: block;        /* forces it below */
+    margin-top: 14px;      /* spacing under file input */
+    width: fit-content;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="brand">PhishGuard</div>
+    <div class="tagline">AI Email + OCR Threat Detection</div>
+</div>
+
+<div class="container">
+
+    <div class="glass">
+        <h2>Analyze Email</h2>
+
+        <form method="POST" action="/">
+            <textarea name="email" placeholder="Paste email content here..." required></textarea>
+            <button type="submit">Run Text Analysis</button>
+        </form>
+
+        <div class="divider">OR</div>
+
+        <form method="POST" enctype="multipart/form-data" action="/analyze_image">
+
+    <div class="file-group">
+        <input type="file" name="image" id="imageInput" accept="image/*" required>
+    </div>
+
+    <img id="previewImage">
+
+    <button type="submit" class="secondary-btn">Analyze Image</button>
+
+</form>
+    </div>
+
+    {% if prediction %}
+    <div class="glass result-card">
+
+        <div class="status 
+            {% if 'Phishing' in prediction %}danger
+            {% else %}safe{% endif %}">
+            {{ prediction }}
+        </div>
+
+        <div class="metrics">
+            <div>
+                <div class="metric-label">CONFIDENCE</div>
+                <div class="metric-value">{{ confidence }}%</div>
+            </div>
+
+            <div>
+                <div class="metric-label">RISK LEVEL</div>
+                <div class="metric-value 
+                    {% if risk_level == 'High Risk' %}danger
+                    {% elif risk_level == 'Medium Risk' %}medium-text
+                    {% else %}safe{% endif %}">
+                    {{ risk_level }}
+                </div>
+            </div>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" style="width: {{ confidence }}%;"></div>
+        </div>
+
+        <div class="insights">
+            <h3>Detection Insights</h3>
+            {% if explanations %}
+                <ul>
+                    {% for item in explanations %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No suspicious patterns detected.</p>
+            {% endif %}
+        </div>
+
+        {% if extracted_text %}
+        <div class="ocr-box">
+            <h3>Extracted Text from Image (OCR)</h3>
+            {{ extracted_text | safe }}
+        </div>
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+document.getElementById("imageInput").addEventListener("change", function(event) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById("previewImage");
+        preview.src = e.target.result;
+        preview.style.display = "block";
+    }
+    if (file) {
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+
+</body>
+</html>
